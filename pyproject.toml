@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pbip-mcp-editor"
+version = "0.1.0"
+description = "Edit PBIP semantic models with prompts through the Power BI Modeling MCP server"
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.9", "openai>=1.40", "python-dotenv>=1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+pbip-editor = "pbip_editor.app:main"
+
+[tool.setuptools]
+packages = ["pbip_editor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["integration: needs Node.js and downloads the Power BI MCP server"]
+addopts = "-m 'not integration'"

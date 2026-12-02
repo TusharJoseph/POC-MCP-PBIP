@@ -1,0 +1,19 @@
+# Azure DevOps: runs the unit tests on every push and pull request.
+trigger:
+  - main
+pr:
+  - main
+
+pool:
+  vmImage: windows-latest
+
+steps:
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements-dev.txt
+    displayName: Install dependencies
+  - script: python -m pytest -v
+    displayName: Run unit tests

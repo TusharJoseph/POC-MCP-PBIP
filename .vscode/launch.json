@@ -1,0 +1,32 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "PBIP Editor",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pbip_editor",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": true
+        },
+        {
+            "name": "PBIP Editor (verbose)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pbip_editor",
+            "args": ["--verbose"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "List MCP tools",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pbip_editor",
+            "args": ["--list-tools"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

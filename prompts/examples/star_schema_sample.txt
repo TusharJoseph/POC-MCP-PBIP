@@ -1,0 +1,66 @@
+RULES FOR THE M CODE
+- Copy each M block exactly, character for character, from the ``` fence.
+- Do not reformat, shorten, rename, reorder or "fix" it. Do not remove any comma, bracket or quote.
+- Create ONE table per tool call. Never combine tables in one call.
+- After each call, tell me the table name and whether it succeeded, then continue.
+- If a call fails, quote the exact error and stop.
+
+
+Create a star schema sample in the connected model. Do one step at a time and check each result before continuing. Use the M code exactly as given. If any of these table names already exist, stop and tell me.
+
+STEP 1: Create these import tables, each with mExpression and columns (sourceColumn = M column name).
+
+Table DimDate
+Columns: DateKey Int64, Date DateTime, Year Int64, Quarter String, MonthNumber Int64, MonthName String
+M:
+let
+  Dates = List.Dates(#date(2025,1,1), 365, #duration(1,0,0,0)),
+  Source = #table(
+    type table [DateKey=Int64.Type, Date=date, Year=Int64.Type, Quarter=text, MonthNumber=Int64.Type, MonthName=text],
+    List.Transform(Dates, each {Date.Year(_)*10000 + Date.Month(_)*100 + Date.Day(_), _, Date.Year(_), "Q" & Text.From(Date.QuarterOfYear(_)), Date.Month(_), Date.ToText(_, "MMM", "en-US")}))
+in Source
+
+Table DimProduct
+Columns: ProductKey Int64, ProductName String, Category String
+M:
+let Source = #table(type table [ProductKey=Int64.Type, ProductName=text, Category=text],
+ {{1,"Laptop","Computers"},{2,"Monitor","Computers"},{3,"Keyboard","Accessories"},{4,"Printer","Office"},{5,"Headset","Accessories"}})
+in Source
+
+Table DimCustomer
+Columns: CustomerKey Int64, CustomerName String, Segment String
+M:
+let Source = #table(type table [CustomerKey=Int64.Type, CustomerName=text, Segment=text],
+ {{1,"Customer A","Retail"},{2,"Customer B","Corporate"},{3,"Customer C","Retail"},{4,"Customer D","SMB"},{5,"Customer E","Corporate"}})
+in Source
+
+Table DimStore
+Columns: StoreKey Int64, StoreName String, City String
+M:
+let Source = #table(type table [StoreKey=Int64.Type, StoreName=text, City=text],
+ {{1,"Store North","Delhi"},{2,"Store South","Chennai"},{3,"Store West","Mumbai"}})
+in Source
+
+Table FactSales
+Columns: SalesKey Int64, DateKey Int64, ProductKey Int64, CustomerKey Int64, StoreKey Int64, Quantity Int64, SalesAmount Decimal
+M:
+let
+  Prices = {55000, 18000, 1500, 12000, 7000},
+  Source = #table(
+    type table [SalesKey=Int64.Type, DateKey=Int64.Type, ProductKey=Int64.Type, CustomerKey=Int64.Type, StoreKey=Int64.Type, Quantity=Int64.Type, SalesAmount=Currency.Type],
+    List.Transform({1..500}, (i) =>
+      let
+        d = Date.AddDays(#date(2025,1,1), Number.Mod(i*37, 365)),
+        p = Number.Mod(i, 5) + 1,
+        q = Number.Mod(i, 4) + 1
+      in
+        {i, Date.Year(d)*10000 + Date.Month(d)*100 + Date.Day(d), p, Number.Mod(Number.IntegerDivide(i, 5), 5) + 1, Number.Mod(i, 3) + 1, q, q * Prices{p-1}}))
+in Source
+
+STEP 2: Create active, single-direction, many-to-one relationships from FactSales (many) to:
+DimDate[DateKey], DimProduct[ProductKey], DimCustomer[CustomerKey], DimStore[StoreKey], each on the matching key column.
+
+STEP 3: Create measures in FactSales:
+Total Sales = SUM(FactSales[SalesAmount])
+Total Quantity = SUM(FactSales[Quantity])
+Order Count = COUNTROWS(FactSales)

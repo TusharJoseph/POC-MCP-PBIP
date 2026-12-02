@@ -1,0 +1,17 @@
+table Sales
+	lineageTag: 6f1c2a59-0d1e-4c3b-9a6e-2b7a1f0c9d11
+
+	column Amount
+		dataType: decimal
+		lineageTag: 0b8e7d42-5c3a-4f21-8e9d-7a6b5c4d3e21
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Amount = Currency.Type], {{10}, {20}})
+				in
+				    Source
+
